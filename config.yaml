@@ -1,0 +1,39 @@
+# =============================================================================
+# Monocular Visual Odometry — Runtime Configuration
+# =============================================================================
+
+dataset:
+  path: "data/kitti"       # Root path of the KITTI odometry dataset
+  sequence: "00"           # Sequence ID (zero-padded, e.g. "00" … "10")
+
+pipeline:
+  frontend: orb_bf          # Feature frontend: fast_klt | orb_bf | orb_flann
+  min_features: 1000           # KLT: re-detect when tracked count drops below this
+  min_matches: 50              # Minimum correspondences required for pose estimation
+  max_features: 2000           # Max keypoints for ORB-based frontends
+  fast_threshold: 25           # FAST detector intensity-difference threshold
+  fast_nonmax_suppression: true
+  lk_win_size: [21, 21]        # KLT search window (width, height)
+  lk_max_level: 3              # Pyramid levels for KLT
+  lk_criteria_eps: 0.01        # KLT convergence epsilon
+  lk_criteria_count: 30        # KLT max iterations
+  scale_threshold: 0.1         # Minimum GT scale to accept a pose update (meters)
+
+pose_estimation:
+  ransac_prob: 0.999          # RANSAC confidence for findEssentialMat
+  ransac_threshold: 1.0       # RANSAC inlier threshold (pixels)
+
+output:
+  results_dir: "results"          # Parent directory for all result artefacts
+  queue_maxsize: 10               # Producer→Consumer queue capacity (frames)
+  processing_sleep_sec: 0.01      # Throttle sleep between producer iterations
+
+video:
+  enabled: true                  # Set to true to use video input instead of KITTI
+  path: "sample1.MOV"                        # Absolute path to .mp4, .mov, or .avi file
+  fx: 0.0                         # Focal length x (pixels) — used if calibration_file is empty
+  fy: 0.0                         # Focal length y (pixels)
+  cx: 0.0                         # Principal point x (pixels)
+  cy: 0.0                         # Principal point y (pixels)
+  calibration_file: "camera_intrinsics.yaml"            # Path to OpenCV YAML from calibrate_camera.py; overrides fx/fy/cx/cy
+  resize_width: 640             # Downscale to this width preserving aspect ratio (null = no resize)
